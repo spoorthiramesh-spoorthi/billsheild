@@ -16,7 +16,7 @@ export interface ExtractionValidationResult {
   errors: string[];
 }
 
-function fileToBase64(file: File): Promise<string> {
+function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -25,8 +25,51 @@ function fileToBase64(file: File): Promise<string> {
       resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
     };
     reader.onerror = () => reject(new Error('Could not read the selected file from your device.'));
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(blob);
   });
+}
+
+async function compressImageIfNeeded(file: File): Promise<{ base64: string; mimeType: 'image/jpeg' | 'image/png' }> {
+  const targetMime: 'image/jpeg' | 'image/png' =
+    file.type === 'image/png' || /\.png$/i.test(file.name) ? 'image/png' : 'image/jpeg';
+
+  // Only downscale large camera images (> 1 MB) so upload stays fast and sharp
+  if (file.size <= 1_000_000) {
+    return { base64: await blobToBase64(file), mimeType: targetMime };
+  }
+
+  try {
+    const bitmapUrl = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Failed to decode image'));
+      el.src = bitmapUrl;
+    });
+    URL.revokeObjectURL(bitmapUrl);
+
+    const maxEdge = 1800;
+    const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return { base64: await blobToBase64(file), mimeType: targetMime };
+    }
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const compressedBlob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.86)
+    );
+    if (compressedBlob && compressedBlob.size < file.size) {
+      return { base64: await blobToBase64(compressedBlob), mimeType: 'image/jpeg' };
+    }
+  } catch {
+    // Fall back to original bytes if canvas encoding is unavailable
+  }
+
+  return { base64: await blobToBase64(file), mimeType: targetMime };
 }
 
 function resolveMimeType(file: File): 'application/pdf' | 'image/jpeg' | 'image/png' {
@@ -45,16 +88,19 @@ export async function extractBillData(
   explicitUserConsent = true
 ): Promise<HospitalBill> {
   onProgress?.(0, 16);
-  const fileBase64 = await fileToBase64(file);
-  const mimeType = resolveMimeType(file);
+  const rawMime = resolveMimeType(file);
+  const prepared =
+    rawMime === 'application/pdf'
+      ? { base64: await blobToBase64(file), mimeType: rawMime }
+      : await compressImageIfNeeded(file);
 
   onProgress?.(1, 34);
 
   let currentPct = 34;
   const progressTimer = window.setInterval(() => {
-    currentPct = Math.min(56, currentPct + 6);
+    currentPct = Math.min(58, currentPct + 6);
     onProgress?.(currentPct >= 46 ? 2 : 1, currentPct);
-  }, 600);
+  }, 550);
 
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 50000);
@@ -65,8 +111,8 @@ export async function extractBillData(
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
       body: JSON.stringify({
-        fileBase64,
-        mimeType,
+        fileBase64: prepared.base64,
+        mimeType: prepared.mimeType,
         fileName: sanitizeText(file.name) || 'Uploaded_Hospital_Bill',
         fileSizeBytes: file.size,
         explicitUserConsent,
@@ -75,21 +121,35 @@ export async function extractBillData(
 
     onProgress?.(2, 62);
 
-    const payload = (await response.json().catch(() => null)) as
-      | { ok?: boolean; bill?: HospitalBill; error?: string }
-      | null;
+    const rawBody = await response.text();
+    let payload: { ok?: boolean; bill?: HospitalBill; error?: string } | null = null;
+    try {
+      payload = rawBody ? (JSON.parse(rawBody) as { ok?: boolean; bill?: HospitalBill; error?: string }) : null;
+    } catch {
+      payload = null;
+    }
 
     if (!response.ok || !payload?.ok || !payload.bill) {
+      if (payload?.error) {
+        throw new Error(payload.error);
+      }
+      if (response.status === 413) {
+        throw new Error('The uploaded file is too large for the server proxy. Please upload a smaller PDF or image.');
+      }
+      if (response.status === 502 || response.status === 503 || response.status === 504) {
+        throw new Error(
+          `The extraction service is temporarily busy (HTTP ${response.status}). Please click Retry or try again in a few seconds.`
+        );
+      }
       throw new Error(
-        payload?.error ||
-          'Could not extract billing details from the uploaded file. Please ensure the document is clear and readable.'
+        `Could not process the uploaded file (HTTP ${response.status || 'network error'}). Please try again.`
       );
     }
 
     return normalizeBillData(payload.bill);
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new Error('The upload took too long to analyze. Please try a smaller or clearer PDF/image.');
+      throw new Error('The upload took too long to analyze. Please try a smaller PDF or a clearer photo.');
     }
     throw err;
   } finally {

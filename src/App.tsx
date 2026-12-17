@@ -110,6 +110,8 @@ export default function App() {
   const [activeReport, setActiveReport] = useState<AuditReport | null>(null);
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>(null);
   const [activeLetter, setActiveLetter] = useState<ClarificationLetter | null>(null);
+  const [pendingUploadFile, setPendingUploadFile] = useState<File | null>(null);
+  const [pendingUploadConsent, setPendingUploadConsent] = useState(false);
 
   const [isBusy, setIsBusy] = useState(false);
   const [processingMode, setProcessingMode] = useState<'extracting' | 'auditing'>('extracting');
@@ -155,6 +157,8 @@ export default function App() {
 
   const handleStartExtraction = async (file: File) => {
     if (isBusy) return;
+    setPendingUploadFile(file);
+    setPendingUploadConsent(true);
     setIsBusy(true);
     setAppError(null);
     setProcessingMode('extracting');
@@ -175,6 +179,8 @@ export default function App() {
       setActiveBill(normalizeBillData(extracted));
       setActiveReport(null);
       setActiveLetter(null);
+      setPendingUploadFile(null);
+      setPendingUploadConsent(false);
       setView('review');
     } catch (err) {
       const message =
@@ -470,12 +476,33 @@ export default function App() {
         <main className="flex-1">
           {appError && (
             <div className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
-              <ErrorState message={appError} onRetry={() => setAppError(null)} retryLabel="Dismiss" />
+              <ErrorState
+                message={appError}
+                retryLabel={view === 'upload' && pendingUploadFile ? 'Retry Upload' : 'Dismiss'}
+                onRetry={() => {
+                  if (view === 'upload' && pendingUploadFile) {
+                    void handleStartExtraction(pendingUploadFile);
+                  } else {
+                    setAppError(null);
+                  }
+                }}
+                secondaryLabel={view === 'upload' && pendingUploadFile ? 'Dismiss' : undefined}
+                onSecondaryAction={
+                  view === 'upload' && pendingUploadFile ? () => setAppError(null) : undefined
+                }
+              />
             </div>
           )}
 
           {view === 'upload' && (
             <UploadPage
+              selectedFile={pendingUploadFile}
+              consentChecked={pendingUploadConsent}
+              onSelectFile={(f) => {
+                setAppError(null);
+                setPendingUploadFile(f);
+              }}
+              onConsentChange={(checked) => setPendingUploadConsent(checked)}
               onStartExtraction={handleStartExtraction}
               onStartDemo={handleStartDemo}
               isBusy={isBusy}

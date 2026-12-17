@@ -6,29 +6,35 @@ import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { ResilientImage } from '../components/ResilientImage';
 
 interface UploadPageProps {
+  selectedFile: File | null;
+  consentChecked: boolean;
+  onSelectFile: (file: File | null) => void;
+  onConsentChange: (checked: boolean) => void;
   onStartExtraction: (file: File) => void;
   onStartDemo: () => void;
   isBusy: boolean;
 }
 
 export const UploadPage: React.FC<UploadPageProps> = ({
+  selectedFile,
+  consentChecked,
+  onSelectFile,
+  onConsentChange,
   onStartExtraction,
   onStartDemo,
   isBusy,
 }) => {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [consentChecked, setConsentChecked] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(() => (selectedFile ? 100 : 0));
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleFileSelected = (file: File) => {
     setErrorMessage(null);
-    setSelectedFile(file);
+    onSelectFile(file);
     setUploadProgress(100);
   };
 
   const handleRemoveFile = () => {
-    setSelectedFile(null);
+    onSelectFile(null);
     setUploadProgress(0);
     setErrorMessage(null);
   };
@@ -118,7 +124,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({
               type="checkbox"
               checked={consentChecked}
               onChange={(e) => {
-                setConsentChecked(e.target.checked);
+                onConsentChange(e.target.checked);
                 if (e.target.checked && errorMessage?.includes('authorization')) {
                   setErrorMessage(null);
                 }

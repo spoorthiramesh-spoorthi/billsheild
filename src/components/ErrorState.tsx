@@ -6,6 +6,8 @@ interface ErrorStateProps {
   message: string;
   retryLabel?: string;
   onRetry?: () => void;
+  secondaryLabel?: string;
+  onSecondaryAction?: () => void;
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
@@ -13,6 +15,8 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   message,
   retryLabel = 'Try Again',
   onRetry,
+  secondaryLabel,
+  onSecondaryAction,
 }) => {
   return (
     <div
@@ -26,14 +30,27 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
             {title}
           </h3>
           <p className="mt-1 text-sm text-red-800 dark:text-red-300">{message}</p>
-          {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="mt-3 rounded-lg border border-red-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-50 dark:border-red-800 dark:bg-slate-900 dark:text-red-300"
-            >
-              {retryLabel}
-            </button>
+          {(onRetry || onSecondaryAction) && (
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="rounded-lg bg-[#5C1028] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#800020]"
+                >
+                  {retryLabel}
+                </button>
+              )}
+              {onSecondaryAction && secondaryLabel && (
+                <button
+                  type="button"
+                  onClick={onSecondaryAction}
+                  className="rounded-lg border border-red-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-50 dark:border-red-800 dark:bg-slate-900 dark:text-red-300"
+                >
+                  {secondaryLabel}
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>
