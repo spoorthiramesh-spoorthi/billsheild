@@ -164,16 +164,24 @@ export default function App() {
     window.scrollTo({ top: 0 });
 
     try {
-      const extracted = await extractBillData(file, (stepIdx, pct) => {
-        setProcessStep(stepIdx);
-        setProcessPercent(pct);
-      });
+      const extracted = await extractBillData(
+        file,
+        (stepIdx, pct) => {
+          setProcessStep(stepIdx);
+          setProcessPercent(pct);
+        },
+        true
+      );
       setActiveBill(normalizeBillData(extracted));
       setActiveReport(null);
       setActiveLetter(null);
       setView('review');
-    } catch {
-      setAppError('We could not extract data from that file in the prototype. Please try again or inspect the Demo Bill.');
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'We could not extract data from that file. Please try again with a clearer PDF or image, or inspect the Demo Bill.';
+      setAppError(message);
       setView('upload');
     } finally {
       setIsBusy(false);

@@ -16,48 +16,86 @@ export interface ExtractionValidationResult {
   errors: string[];
 }
 
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('Could not read the selected file from your device.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function resolveMimeType(file: File): 'application/pdf' | 'image/jpeg' | 'image/png' {
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+    return 'application/pdf';
+  }
+  if (file.type === 'image/png' || /\.png$/i.test(file.name)) {
+    return 'image/png';
+  }
+  return 'image/jpeg';
+}
+
 export async function extractBillData(
   file: File,
-  onProgress?: (stepIndex: number, percent: number) => void
+  onProgress?: (stepIndex: number, percent: number) => void,
+  explicitUserConsent = true
 ): Promise<HospitalBill> {
-  // Simulated local OCR extraction pipeline for prototype.
-  // Never transmits patient files externally and never logs patient data.
-  const stages = [
-    { step: 0, pct: 18, delay: 280 },
-    { step: 1, pct: 36, delay: 340 },
-    { step: 2, pct: 58, delay: 420 },
-  ];
+  onProgress?.(0, 16);
+  const fileBase64 = await fileToBase64(file);
+  const mimeType = resolveMimeType(file);
 
-  for (const stage of stages) {
-    onProgress?.(stage.step, stage.pct);
-    await new Promise((r) => setTimeout(r, stage.delay));
+  onProgress?.(1, 34);
+
+  let currentPct = 34;
+  const progressTimer = window.setInterval(() => {
+    currentPct = Math.min(56, currentPct + 6);
+    onProgress?.(currentPct >= 46 ? 2 : 1, currentPct);
+  }, 600);
+
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 50000);
+
+  try {
+    const response = await fetch('/api/extract-bill', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        fileBase64,
+        mimeType,
+        fileName: sanitizeText(file.name) || 'Uploaded_Hospital_Bill',
+        fileSizeBytes: file.size,
+        explicitUserConsent,
+      }),
+    });
+
+    onProgress?.(2, 62);
+
+    const payload = (await response.json().catch(() => null)) as
+      | { ok?: boolean; bill?: HospitalBill; error?: string }
+      | null;
+
+    if (!response.ok || !payload?.ok || !payload.bill) {
+      throw new Error(
+        payload?.error ||
+          'Could not extract billing details from the uploaded file. Please ensure the document is clear and readable.'
+      );
+    }
+
+    return normalizeBillData(payload.bill);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new Error('The upload took too long to analyze. Please try a smaller or clearer PDF/image.');
+    }
+    throw err;
+  } finally {
+    window.clearInterval(progressTimer);
+    window.clearTimeout(timeoutId);
   }
-
-  // Generate a realistic structured bill derived from our sample template,
-  // preserving the uploaded file metadata cleanly.
-  const base = createDemoBill();
-  const cleanName = sanitizeText(file.name) || 'Uploaded_Hospital_Bill';
-
-  return {
-    ...base,
-    id: `BILL-${Date.now()}`,
-    fileName: cleanName,
-    fileSizeBytes: file.size,
-    fileType: file.type || 'application/pdf',
-    uploadedAt: new Date().toISOString(),
-    isDemo: false,
-    extractionConfidence: 91,
-    patient: {
-      ...base.patient,
-      name: 'Sample Extracted Patient (Review & Edit)',
-      patientId: 'UHID-REV-10482',
-    },
-    hospital: {
-      ...base.hospital,
-      name: 'Sample Extracted Facility (Verify Name)',
-      billNumber: `BILL-${String(Date.now()).slice(-6)}`,
-    },
-  };
 }
 
 export function normalizeBillData(raw: HospitalBill): HospitalBill {
@@ -113,16 +151,21 @@ export function validateExtractedData(bill: HospitalBill): ExtractionValidationR
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  if (!bill.hospital.name.trim()) {
-    errors.push('Hospital name is required before running the audit.');
-  }
-  if (!bill.patient.admissionDate || !bill.patient.dischargeDate) {
-    errors.push('Admission date and discharge date are required for date-consistency checks.');
-  } else if (bill.patient.dischargeDate < bill.patient.admissionDate) {
-    errors.push('Discharge date cannot be earlier than admission date.');
-  }
   if (bill.lineItems.length === 0) {
     errors.push('At least one itemized charge row is required to run an audit.');
+  }
+
+  if (!bill.hospital.name.trim()) {
+    warnings.push('Hospital name was not printed clearly on the document.');
+  }
+  if (!bill.patient.admissionDate || !bill.patient.dischargeDate) {
+    warnings.push(
+      'Admission or discharge date was not found on the document; stay-duration checks will be skipped.'
+    );
+  } else if (bill.patient.dischargeDate < bill.patient.admissionDate) {
+    warnings.push(
+      'Extracted discharge date appears earlier than admission date; date-boundary checks should be interpreted carefully.'
+    );
   }
 
   const lowConfidenceRows = bill.lineItems.filter((item) => item.extractionConfidence < 85);

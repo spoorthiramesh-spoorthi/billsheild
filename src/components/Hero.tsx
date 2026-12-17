@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowRight, PlayCircle, ShieldCheck, AlertTriangle, CheckCircle2, FileSpreadsheet } from 'lucide-react';
+import { ArrowRight, PlayCircle, ShieldCheck } from 'lucide-react';
+import { ResilientImage } from './ResilientImage';
 
 interface HeroProps {
   onAuditClick: () => void;
@@ -48,130 +49,42 @@ export const Hero: React.FC<HeroProps> = ({ onAuditClick, onTryDemo }) => {
             </div>
           </div>
 
-          {/* Right column: Realistic Forensic Audit Preview */}
-          <div className="flex items-center lg:col-span-6">
-            <div className="w-full rounded-xl border border-[#E9DDE0] bg-white p-5 sm:p-6 shadow-xs dark:border-[#3D202A] dark:bg-[#221118]">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
-                <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    Sample Demonstration Preview · Fictional Data
-                  </p>
-                  <h2 className="mt-0.5 font-display text-base font-semibold text-slate-900 dark:text-white">
-                    Forensic Review Summary
-                  </h2>
-                </div>
-                <span className="text-xs font-medium text-teal-700 dark:text-teal-400 tabular-nums">
-                  94% Extraction Confidence
-                </span>
-              </div>
-
-              {/* 3 compact preview metrics */}
-              <div className="mt-4 grid grid-cols-3 gap-3">
-                <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Total Billed</p>
-                  <p className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums dark:text-white">
-                    ₹1,14,012
-                  </p>
-                </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Needs Review</p>
-                  <p className="mt-1 font-mono text-base font-semibold text-amber-700 tabular-nums dark:text-amber-400">
-                    ₹29,200
-                  </p>
-                </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Flagged Items</p>
-                  <p className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums dark:text-white">
-                    9 Findings
-                  </p>
-                </div>
-              </div>
-
-              {/* Preview finding rows */}
-              <div className="mt-4 space-y-2.5">
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-red-700 dark:text-red-400 font-semibold">
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>High priority · Exact Duplicate</span>
-                    </div>
-                    <p className="mt-0.5 truncate text-sm font-medium text-slate-800 dark:text-slate-200">
-                      Complete Blood Count (CBC) billed twice on 11 Nov
-                    </p>
-                  </div>
-                  <span className="font-mono text-sm font-semibold text-slate-900 tabular-nums shrink-0 dark:text-white">
-                    ₹1,200
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-red-700 dark:text-red-400 font-semibold">
-                      <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>High priority · Arithmetic Mismatch</span>
-                    </div>
-                    <p className="mt-0.5 truncate text-sm font-medium text-slate-800 dark:text-slate-200">
-                      Surgical Consumable Kit (3 × ₹1,450 ≠ ₹5,850)
-                    </p>
-                  </div>
-                  <span className="font-mono text-sm font-semibold text-slate-900 tabular-nums shrink-0 dark:text-white">
-                    ₹1,500
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400 font-semibold">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Medium priority · Package Overlap</span>
-                    </div>
-                    <p className="mt-0.5 truncate text-sm font-medium text-slate-800 dark:text-slate-200">
-                      OT Sterile Drape &amp; Anesthesia billed separately
-                    </p>
-                  </div>
-                  <span className="font-mono text-sm font-semibold text-slate-900 tabular-nums shrink-0 dark:text-white">
-                    ₹7,700
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>Deterministic formula checks · Transparent evidence</span>
-                <button
-                  type="button"
-                  onClick={onTryDemo}
-                  className="font-semibold text-sky-700 hover:underline dark:text-sky-400"
-                >
-                  Inspect interactive demo →
-                </button>
-              </div>
+          {/* Right column: Project Hero Visual */}
+          <div className="flex items-stretch lg:col-span-6">
+            <div className="w-full overflow-hidden rounded-2xl border border-[#E9DDE0] bg-white shadow-xs dark:border-[#3D202A] dark:bg-[#221118]">
+              <ResilientImage
+                src="/src/assets/images/hero_billshield_audit_1797524343113.jpg"
+                alt="Hospital billing statements arranged beside a laptop displaying claims analysis charts, magnifying glass, and burgundy shield emblem on an oak desk"
+                fallbackTitle="BillShield AI Forensic Audit Workspace"
+                className="aspect-[4/3] w-full object-cover lg:h-full"
+              />
             </div>
           </div>
         </div>
 
         {/* Full-width 4-column demonstration capability strip */}
-        <div className="mt-12 grid grid-cols-1 gap-4 border-t border-slate-200 pt-8 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Rule Engine Scope (Demo)</p>
-            <p className="mt-1 font-display text-base font-semibold text-slate-900 dark:text-white">
-              10+ audit checks
+        <div className="mt-12 grid grid-cols-1 gap-4 border-t border-[#E9DDE0] pt-8 sm:grid-cols-2 lg:grid-cols-4 dark:border-[#3D202A]">
+          <div className="rounded-lg border border-[#E9DDE0] bg-white px-4 py-3.5 dark:border-[#3D202A] dark:bg-[#221118]">
+            <p className="text-xs text-[#786B70] dark:text-[#B9A7AD]">Rule Engine Scope (Demo)</p>
+            <p className="mt-1 font-display text-base font-semibold text-[#5C1028] dark:text-[#F8E9ED]">
+              12 audit checks
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Granularity</p>
-            <p className="mt-1 font-display text-base font-semibold text-slate-900 dark:text-white">
+          <div className="rounded-lg border border-[#E9DDE0] bg-white px-4 py-3.5 dark:border-[#3D202A] dark:bg-[#221118]">
+            <p className="text-xs text-[#786B70] dark:text-[#B9A7AD]">Granularity</p>
+            <p className="mt-1 font-display text-base font-semibold text-[#5C1028] dark:text-[#F8E9ED]">
               Line-by-line analysis
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Upload Formats</p>
-            <p className="mt-1 font-display text-base font-semibold text-slate-900 dark:text-white">
+          <div className="rounded-lg border border-[#E9DDE0] bg-white px-4 py-3.5 dark:border-[#3D202A] dark:bg-[#221118]">
+            <p className="text-xs text-[#786B70] dark:text-[#B9A7AD]">Upload Formats</p>
+            <p className="mt-1 font-display text-base font-semibold text-[#5C1028] dark:text-[#F8E9ED]">
               PDF, JPG and PNG support
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Clarity Standard</p>
-            <p className="mt-1 font-display text-base font-semibold text-slate-900 dark:text-white">
+          <div className="rounded-lg border border-[#E9DDE0] bg-white px-4 py-3.5 dark:border-[#3D202A] dark:bg-[#221118]">
+            <p className="text-xs text-[#786B70] dark:text-[#B9A7AD]">Clarity Standard</p>
+            <p className="mt-1 font-display text-base font-semibold text-[#5C1028] dark:text-[#F8E9ED]">
               Results explained in plain language
             </p>
           </div>

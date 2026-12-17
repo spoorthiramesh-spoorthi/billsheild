@@ -1,6 +1,7 @@
 import React from 'react';
+import { Lock } from 'lucide-react';
 import { HospitalBill, UserSettings } from '../types/audit';
-import { formatCurrency } from '../utils/formatters';
+import { formatCurrency, formatDate } from '../utils/formatters';
 
 interface EditableBillFormProps {
   bill: HospitalBill;
@@ -9,28 +10,16 @@ interface EditableBillFormProps {
 }
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
-const labelClass = 'block text-xs font-medium text-slate-600 dark:text-slate-400';
+  'mt-1 w-full rounded-lg border border-[#E9DDE0] bg-white px-3 py-2 text-sm text-[#30232A] focus:border-[#800020] focus:outline-none dark:border-[#3D202A] dark:bg-[#160C10] dark:text-[#F6EFF1]';
+const labelClass = 'block text-xs font-medium text-[#786B70] dark:text-[#B9A7AD]';
+const readOnlyValueClass =
+  'mt-1 rounded-lg border border-[#E9DDE0] bg-[#FAF7F2] px-3 py-2 text-sm text-[#30232A] dark:border-[#3D202A] dark:bg-[#160C10] dark:text-[#F6EFF1]';
 
 export const EditableBillForm: React.FC<EditableBillFormProps> = ({
   bill,
   settings,
   onChange,
 }) => {
-  const updatePatient = (field: keyof HospitalBill['patient'], value: string) => {
-    onChange({
-      ...bill,
-      patient: { ...bill.patient, [field]: value },
-    });
-  };
-
-  const updateHospital = (field: keyof HospitalBill['hospital'], value: string) => {
-    onChange({
-      ...bill,
-      hospital: { ...bill.hospital, [field]: value },
-    });
-  };
-
   const updateAdmission = (field: keyof HospitalBill['admission'], value: string | boolean) => {
     onChange({
       ...bill,
@@ -52,161 +41,108 @@ export const EditableBillForm: React.FC<EditableBillFormProps> = ({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Patient Details */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-            Patient Details
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Patient Details (Locked / Read-Only from Document) */}
+        <section className="rounded-xl border border-[#E9DDE0] bg-white p-5 sm:p-6 shadow-xs dark:border-[#3D202A] dark:bg-[#221118]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-semibold text-[#5C1028] dark:text-[#F8E9ED]">
+              Patient Details
+            </h2>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#786B70] dark:text-[#B9A7AD]">
+              <Lock className="h-3.5 w-3.5 text-[#800020] dark:text-[#F4A7BB]" aria-hidden="true" />
+              <span>Extracted as printed · Read-only</span>
+            </span>
+          </div>
+          <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="patient-name" className={labelClass}>
-                Patient Name
-              </label>
-              <input
-                id="patient-name"
-                type="text"
-                value={bill.patient.name}
-                onChange={(e) => updatePatient('name', e.target.value)}
-                className={inputClass}
-              />
+              <dt className={labelClass}>Patient Name</dt>
+              <dd className={`${readOnlyValueClass} font-medium`}>
+                {bill.patient.name || 'Not printed on document'}
+              </dd>
             </div>
             <div>
-              <label htmlFor="patient-id" className={labelClass}>
-                Patient ID / UHID
-              </label>
-              <input
-                id="patient-id"
-                type="text"
-                value={bill.patient.patientId}
-                onChange={(e) => updatePatient('patientId', e.target.value)}
-                className={`${inputClass} font-mono`}
-              />
+              <dt className={labelClass}>Patient ID / UHID</dt>
+              <dd className={`${readOnlyValueClass} font-mono`}>
+                {bill.patient.patientId || '—'}
+              </dd>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="patient-age" className={labelClass}>
-                  Age
-                </label>
-                <input
-                  id="patient-age"
-                  type="text"
-                  value={bill.patient.age}
-                  onChange={(e) => updatePatient('age', e.target.value)}
-                  className={`${inputClass} tabular-nums`}
-                />
+                <dt className={labelClass}>Age</dt>
+                <dd className={`${readOnlyValueClass} tabular-nums`}>
+                  {bill.patient.age !== '' && bill.patient.age !== undefined ? String(bill.patient.age) : '—'}
+                </dd>
               </div>
               <div>
-                <label htmlFor="patient-gender" className={labelClass}>
-                  Gender
-                </label>
-                <select
-                  id="patient-gender"
-                  value={bill.patient.gender}
-                  onChange={(e) => updatePatient('gender', e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                  <option value="Prefer not to say">Prefer not to say</option>
-                </select>
+                <dt className={labelClass}>Gender</dt>
+                <dd className={readOnlyValueClass}>
+                  {bill.patient.gender || '—'}
+                </dd>
               </div>
             </div>
             <div>
-              <label htmlFor="admission-date" className={labelClass}>
-                Admission Date
-              </label>
-              <input
-                id="admission-date"
-                type="date"
-                value={bill.patient.admissionDate}
-                onChange={(e) => updatePatient('admissionDate', e.target.value)}
-                className={`${inputClass} font-mono`}
-              />
+              <dt className={labelClass}>Admission Date</dt>
+              <dd className={`${readOnlyValueClass} font-mono tabular-nums`}>
+                {bill.patient.admissionDate
+                  ? formatDate(bill.patient.admissionDate, settings.dateFormat)
+                  : '—'}
+              </dd>
             </div>
             <div>
-              <label htmlFor="discharge-date" className={labelClass}>
-                Discharge Date
-              </label>
-              <input
-                id="discharge-date"
-                type="date"
-                value={bill.patient.dischargeDate}
-                onChange={(e) => updatePatient('dischargeDate', e.target.value)}
-                className={`${inputClass} font-mono`}
-              />
+              <dt className={labelClass}>Discharge Date</dt>
+              <dd className={`${readOnlyValueClass} font-mono tabular-nums`}>
+                {bill.patient.dischargeDate
+                  ? formatDate(bill.patient.dischargeDate, settings.dateFormat)
+                  : '—'}
+              </dd>
             </div>
-          </div>
+          </dl>
         </section>
 
-        {/* Hospital Details */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
-            Hospital Details
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label htmlFor="hospital-name" className={labelClass}>
-                Hospital Name
-              </label>
-              <input
-                id="hospital-name"
-                type="text"
-                value={bill.hospital.name}
-                onChange={(e) => updateHospital('name', e.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="hospital-address" className={labelClass}>
-                Address
-              </label>
-              <input
-                id="hospital-address"
-                type="text"
-                value={bill.hospital.address}
-                onChange={(e) => updateHospital('address', e.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label htmlFor="bill-number" className={labelClass}>
-                Bill Number
-              </label>
-              <input
-                id="bill-number"
-                type="text"
-                value={bill.hospital.billNumber}
-                onChange={(e) => updateHospital('billNumber', e.target.value)}
-                className={`${inputClass} font-mono`}
-              />
-            </div>
-            <div>
-              <label htmlFor="bill-date" className={labelClass}>
-                Bill Date
-              </label>
-              <input
-                id="bill-date"
-                type="date"
-                value={bill.hospital.billDate}
-                onChange={(e) => updateHospital('billDate', e.target.value)}
-                className={`${inputClass} font-mono`}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="gst-number" className={labelClass}>
-                GST / Tax Identifier (if present)
-              </label>
-              <input
-                id="gst-number"
-                type="text"
-                value={bill.hospital.gstNumber}
-                onChange={(e) => updateHospital('gstNumber', e.target.value)}
-                placeholder="Optional"
-                className={`${inputClass} font-mono`}
-              />
-            </div>
+        {/* Hospital Details (Locked / Read-Only from Document) */}
+        <section className="rounded-xl border border-[#E9DDE0] bg-white p-5 sm:p-6 shadow-xs dark:border-[#3D202A] dark:bg-[#221118]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-semibold text-[#5C1028] dark:text-[#F8E9ED]">
+              Hospital Details
+            </h2>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#786B70] dark:text-[#B9A7AD]">
+              <Lock className="h-3.5 w-3.5 text-[#800020] dark:text-[#F4A7BB]" aria-hidden="true" />
+              <span>Extracted as printed · Read-only</span>
+            </span>
           </div>
+          <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <dt className={labelClass}>Hospital Name</dt>
+              <dd className={`${readOnlyValueClass} font-medium`}>
+                {bill.hospital.name || 'Not printed on document'}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className={labelClass}>Address</dt>
+              <dd className={readOnlyValueClass}>
+                {bill.hospital.address || '—'}
+              </dd>
+            </div>
+            <div>
+              <dt className={labelClass}>Bill Number</dt>
+              <dd className={`${readOnlyValueClass} font-mono`}>
+                {bill.hospital.billNumber || '—'}
+              </dd>
+            </div>
+            <div>
+              <dt className={labelClass}>Bill Date</dt>
+              <dd className={`${readOnlyValueClass} font-mono tabular-nums`}>
+                {bill.hospital.billDate
+                  ? formatDate(bill.hospital.billDate, settings.dateFormat)
+                  : '—'}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className={labelClass}>GST / Tax Identifier (if present)</dt>
+              <dd className={`${readOnlyValueClass} font-mono`}>
+                {bill.hospital.gstNumber || '—'}
+              </dd>
+            </div>
+          </dl>
         </section>
 
         {/* Treatment Details */}

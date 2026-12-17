@@ -198,7 +198,7 @@ export const SettingsPrivacyPage: React.FC<SettingsPrivacyPageProps> = ({
               What Information Is Processed
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed">
-              This prototype processes hospital names, bill numbers, admission/discharge dates, itemized billing descriptions, quantities, unit prices, taxes, and summary figures. In mock extraction mode, uploaded files stay entirely in browser memory and are never transmitted to external servers.
+              This prototype processes hospital names, bill numbers, admission/discharge dates, itemized billing descriptions, quantities, unit prices, taxes, and summary figures. Uploaded PDFs and images are transcribed via our server-side extraction endpoint with zero server retention (<code className="font-mono">store: false</code>), while patient and hospital details remain locked as extracted.
             </p>
           </div>
 
@@ -232,11 +232,11 @@ export const SettingsPrivacyPage: React.FC<SettingsPrivacyPageProps> = ({
 
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
           <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-            <Database className="h-4 w-4 text-sky-700 dark:text-sky-400" aria-hidden="true" />
-            <span>Optional Server-Side AI Extraction Architecture</span>
+            <Database className="h-4 w-4 text-[#800020] dark:text-[#F4A7BB]" aria-hidden="true" />
+            <span>Server-Side Extraction Architecture</span>
           </div>
           <p className="mt-1.5 leading-relaxed">
-            An isolated server-side extraction example (<code className="font-mono">server/geminiOptionalExample.ts</code>) demonstrates structured JSON extraction via the Interactions API with <code className="font-mono">store: false</code>, explicit consent verification, schema validation, and automatic fallback to manual review on low confidence—while keeping all arithmetic and rule checks deterministic in TypeScript.
+            Uploaded PDFs and bill images are processed on the server (<code className="font-mono">server.ts</code>) using structured JSON extraction via the Interactions API with <code className="font-mono">store: false</code> and explicit consent verification, while keeping all arithmetic and forensic rule checks deterministic in TypeScript.
           </p>
         </div>
       </section>

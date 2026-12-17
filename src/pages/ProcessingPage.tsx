@@ -8,9 +8,9 @@ interface ProcessingPageProps {
 }
 
 const EDUCATIONAL_MESSAGES = [
-  'Checking line-item structure and service dates before any totals are evaluated.',
+  'Reading patient details, hospital header, and itemized billing tables directly from your document.',
   'Deterministic TypeScript rules verify quantity × unit price + tax − discount math.',
-  'Extracted values will remain editable on the next screen so you can correct OCR mistakes.',
+  'Patient and hospital details remain locked as printed while you verify summary totals and line items.',
   'Flags highlight items needing clarification—never automatic accusations.',
 ];
 

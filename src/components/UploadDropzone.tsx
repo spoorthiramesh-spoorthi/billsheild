@@ -132,7 +132,7 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
                     {selectedFile.name}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                    {formatFileSize(selectedFile.size)} · Ready for local extraction
+                    {formatFileSize(selectedFile.size)} · Ready for bill extraction
                   </p>
                 </div>
               </div>

@@ -51,11 +51,11 @@ export const ExtractedReviewPage: React.FC<ExtractedReviewPageProps> = ({
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">Overall Extraction Confidence: {bill.extractionConfidence}%</span>
           </div>
-          <h1 className="mt-1 font-display text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
+          <h1 className="mt-1 font-display text-2xl font-bold text-[#5C1028] sm:text-3xl dark:text-[#F8E9ED]">
             Review &amp; Verify Extracted Bill Details
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Confirm dates, summary figures, and line items before running deterministic forensic checks.
+          <p className="mt-1 text-sm text-[#786B70] dark:text-[#B9A7AD]">
+            Patient and hospital details are locked exactly as printed on your uploaded document. Confirm summary figures and line items before auditing.
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export const ExtractedReviewPage: React.FC<ExtractedReviewPageProps> = ({
           <button
             type="button"
             onClick={handleSaveChanges}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E9DDE0] bg-white px-4 py-2.5 text-sm font-semibold text-[#5C1028] hover:bg-[#F8E9ED] dark:border-[#3D202A] dark:bg-[#221118] dark:text-[#F8E9ED] dark:hover:bg-[#3A1723] whitespace-nowrap"
           >
             {savedNotice ? (
               <>
@@ -82,7 +82,7 @@ export const ExtractedReviewPage: React.FC<ExtractedReviewPageProps> = ({
             type="button"
             onClick={handleRunAudit}
             disabled={isBusy}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-50 dark:bg-sky-600 dark:hover:bg-sky-500 whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#5C1028] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#800020] disabled:opacity-50 whitespace-nowrap"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             <span>Run Forensic Audit</span>
@@ -92,8 +92,8 @@ export const ExtractedReviewPage: React.FC<ExtractedReviewPageProps> = ({
       </div>
 
       {bill.isDemo && (
-        <div className="rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-3 text-xs text-sky-950 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-100">
-          <strong>Fictional Demo Mode:</strong> All patient, doctor, hospital, and policy data shown below is synthetic and created for testing BillShield AI. You may edit any field or run the audit directly.
+        <div className="rounded-xl border border-[#E9DDE0] bg-[#F8E9ED]/70 px-4 py-3 text-xs text-[#5C1028] dark:border-[#3D202A] dark:bg-[#221118] dark:text-[#F8E9ED]">
+          <strong>Fictional Demo Mode:</strong> All patient, doctor, hospital, and policy data shown below is synthetic and created for testing BillShield AI. Patient and hospital identity fields remain read-only; you may verify line items or run the audit directly.
         </div>
       )}
 
@@ -114,7 +114,11 @@ export const ExtractedReviewPage: React.FC<ExtractedReviewPageProps> = ({
       {validation.warnings.length > 0 && (
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-          <span>{validation.warnings[0]}</span>
+          <div className="space-y-1">
+            {validation.warnings.map((w) => (
+              <p key={w}>{w}</p>
+            ))}
+          </div>
         </div>
       )}
 
@@ -131,7 +135,7 @@ export const ExtractedReviewPage: React.FC<ExtractedReviewPageProps> = ({
           type="button"
           onClick={handleRunAudit}
           disabled={isBusy}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-sky-800 disabled:opacity-50 dark:bg-sky-600 dark:hover:bg-sky-500"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#5C1028] px-6 py-3 text-sm font-semibold text-white hover:bg-[#800020] disabled:opacity-50"
         >
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           <span>Run Forensic Audit</span>

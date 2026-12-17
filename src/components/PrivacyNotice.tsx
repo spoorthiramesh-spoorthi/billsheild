@@ -7,9 +7,9 @@ export const PrivacyNotice: React.FC = () => {
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" aria-hidden="true" />
         <div className="space-y-1">
-          <p className="font-semibold">Local-Only Prototype Privacy Reminder</p>
+          <p className="font-semibold">Document Extraction &amp; Privacy Notice</p>
           <p className="text-xs leading-relaxed text-teal-900/90 dark:text-teal-200/90">
-            Private by design: uploaded files are not transmitted to external servers in this prototype, and no information is shared or sold. Before uploading real hospital documents, please mask or remove unnecessary personal identifiers such as phone numbers, home addresses, or government IDs.
+            Uploaded PDFs and images are processed solely to extract your printed bill details without server-side document retention, and your audit history stays in browser localStorage. Before uploading real hospital documents, please mask or remove unnecessary personal identifiers such as phone numbers, home addresses, or government IDs.
           </p>
         </div>
       </div>

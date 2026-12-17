@@ -22,24 +22,24 @@ export const ProcessingStepper: React.FC<ProcessingStepperProps> = ({
   infoMessage,
 }) => {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
+    <div className="rounded-xl border border-[#E9DDE0] bg-white p-6 sm:p-8 shadow-xs dark:border-[#3D202A] dark:bg-[#221118]">
+      <div className="flex items-center justify-between border-b border-[#E9DDE0] pb-4 dark:border-[#3D202A]">
         <div>
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
-            Processing Document Locally
+          <h2 className="font-display text-lg font-semibold text-[#5C1028] dark:text-[#F8E9ED]">
+            Processing Hospital Bill
           </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-[#786B70] dark:text-[#B9A7AD]">
             Please wait while each step finishes in sequence.
           </p>
         </div>
-        <span className="font-mono text-sm font-semibold text-sky-700 tabular-nums dark:text-sky-400">
+        <span className="font-mono text-sm font-semibold text-[#800020] tabular-nums dark:text-[#F4A7BB]">
           {percent}%
         </span>
       </div>
 
-      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#F1E9DF] dark:bg-[#3D202A]">
         <div
-          className="h-full bg-sky-700 transition-all duration-300 dark:bg-sky-500"
+          className="h-full bg-[#800020] transition-all duration-300 dark:bg-[#C87591]"
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -53,10 +53,10 @@ export const ProcessingStepper: React.FC<ProcessingStepperProps> = ({
               key={label}
               className={`flex items-center gap-3 rounded-lg border px-4 py-3 text-sm ${
                 isCurrent
-                  ? 'border-sky-300 bg-sky-50/70 font-semibold text-slate-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-white'
+                  ? 'border-[#C87591] bg-[#F8E9ED]/70 font-semibold text-[#5C1028] dark:border-[#A33A5B] dark:bg-[#3A1723] dark:text-[#F8E9ED]'
                   : isDone
-                    ? 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300'
-                    : 'border-slate-200/70 bg-white text-slate-400 dark:border-slate-800/60 dark:bg-slate-900 dark:text-slate-500'
+                    ? 'border-[#E9DDE0] bg-[#FAF7F2] text-[#30232A] dark:border-[#3D202A] dark:bg-[#160C10] dark:text-[#D5C5CA]'
+                    : 'border-[#E9DDE0]/70 bg-white text-[#786B70] dark:border-[#3D202A]/60 dark:bg-[#221118] dark:text-[#786B70]'
               }`}
             >
               <span
@@ -64,8 +64,8 @@ export const ProcessingStepper: React.FC<ProcessingStepperProps> = ({
                   isDone
                     ? 'bg-teal-600 text-white'
                     : isCurrent
-                      ? 'bg-sky-700 text-white'
-                      : 'border border-slate-300 text-slate-400 dark:border-slate-700'
+                      ? 'bg-[#800020] text-white'
+                      : 'border border-[#E9DDE0] text-[#786B70] dark:border-[#3D202A]'
                 }`}
               >
                 {isDone ? (
